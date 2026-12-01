@@ -21,6 +21,7 @@ Material das aulas práticas da disciplina. Cada aluno sobe **a própria VM** na
 | `ambiente/` | `docker-compose.yml`, imagem do Jupyter, Grafana e Postgres |
 | `notebooks/comum/` | configuração compartilhada e **gerador de eventos** da loja fictícia |
 | `notebooks/aula3_kafka/` | Aula 3: roteiro + 4 labs |
+| `notebooks/aula4_spark/` | Aula 4 (Spark Structured Streaming): roteiro + 4 labs |
 | `docs/` | passo a passo do aluno, custos, solução de problemas |
 | `gabaritos/` | respostas dos exercícios, **só para o professor** |
 

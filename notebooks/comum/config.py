@@ -39,7 +39,11 @@ ESQUEMAS = {
 
 def criar_spark(nome: str = "aula") -> SparkSession:
     """SparkSession local (2 núcleos) já com o conector Kafka."""
+    import time
     os.makedirs(DADOS, exist_ok=True)
+    # Python também em UTC: assim os horários vindos de collect()/pandas batem com os do Spark SQL
+    os.environ["TZ"] = "UTC"
+    time.tzset()
     return (SparkSession.builder
             .appName(nome)
             .master("local[2]")
@@ -154,3 +158,57 @@ class TabelaUpsert:
         pdf = pdf.sort_values(ordem or self.chaves, ascending=not desc)
         print(f"{len(pdf)} chaves, {self.batches} batches recebidos")
         return pdf.head(n)
+
+
+def acompanhar(spark: SparkSession, fontes, segundos: int = 120, intervalo: int = 10, n: int = 15,
+               ordem: str = "inicio DESC, categoria", queries=()) -> None:
+    """Mostra o resultado de queries de streaming AO VIVO, redesenhando a saída da célula.
+
+    fontes:  nome de uma tabela do sink memory, um TabelaUpsert, ou uma lista de pares
+             (título, fonte) para mostrar várias tabelas lado a lado na mesma atualização.
+    ordem:   ordenação no estilo SQL; "DESC" deixa os minutos mais recentes no topo.
+    queries: queries cujo progresso (micro-batch, linhas lidas, watermark) aparece no cabeçalho.
+
+    Para parar antes do tempo, use o botão de interromper o kernel (■): só a visualização
+    para; as queries continuam rodando em segundo plano.
+    """
+    import time
+    from IPython.display import clear_output, display
+
+    if isinstance(fontes, (str, TabelaUpsert)):
+        fontes = [(None, fontes)]
+    campos = [c.strip().split() for c in ordem.split(",") if c.strip()]
+    colunas = [c[0] for c in campos]
+    crescente = [not (len(c) > 1 and c[1].upper() == "DESC") for c in campos]
+
+    fim = time.time() + segundos
+    try:
+        while True:
+            clear_output(wait=True)
+            restante = max(0, int(fim - time.time()))
+            print(f"{time.strftime('%H:%M:%S')}  ao vivo (atualiza a cada {intervalo} s, faltam {restante} s)")
+            for q in queries:
+                p = q.lastProgress or {}
+                wm = (p.get("eventTime") or {}).get("watermark", "-")
+                print(f"  [{q.name}] ativa={q.isActive} batch={p.get('batchId')} "
+                      f"entrada={p.get('numInputRows')} watermark={wm}")
+            for titulo, fonte in fontes:
+                if titulo:
+                    print(f"\n{titulo}")
+                if isinstance(fonte, TabelaUpsert):
+                    import pandas as pd
+                    pdf = pd.DataFrame(list(fonte.linhas.values()))
+                    if pdf.empty:
+                        print("(vazio — espere o primeiro micro-batch)")
+                    else:
+                        cols = [c for c in colunas if c in pdf.columns]
+                        asc = [a for c, a in zip(colunas, crescente) if c in pdf.columns]
+                        display(pdf.sort_values(cols, ascending=asc).head(n) if cols else pdf.head(n))
+                else:
+                    spark.sql(f"SELECT * FROM {fonte} ORDER BY {ordem}").show(n, truncate=False)
+            if time.time() >= fim:
+                break
+            time.sleep(intervalo)
+        print("fim do acompanhamento; as queries continuam rodando.")
+    except KeyboardInterrupt:
+        print("acompanhamento interrompido; as queries continuam rodando.")

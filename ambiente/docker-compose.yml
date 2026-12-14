@@ -67,7 +67,9 @@ services:
       SPRING_SECURITY_USER_PASSWORD: ${KAFKA_UI_PASSWORD:-aluno}
 
   jupyter:
-    build: ./jupyter
+    build:
+      context: .
+      dockerfile: jupyter/Dockerfile
     container_name: jupyter
     restart: unless-stopped
     depends_on: [kafka1, kafka2, kafka3, postgres]
@@ -81,6 +83,7 @@ services:
       PG_DB: streaming
       PG_USER: streaming
       PG_PASSWORD: streaming
+      FLINK_REST: jobmanager:8081
     volumes:
       - ../notebooks:/home/aluno/notebooks
       - spark-dados:/home/aluno/dados     # checkpoints e saídas do Spark
@@ -111,7 +114,50 @@ services:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - grafana-dados:/var/lib/grafana
 
+  # ---- Flink: só sobe com  bash infra/flink.sh ligar  (perfil "flink") ------------------
+  # Não reinicia sozinho com a VM, para não disputar memória com o Spark nas outras aulas.
+  jobmanager:
+    profiles: [flink]
+    build:
+      context: .
+      dockerfile: flink/Dockerfile
+    image: streaming-flink:2.2
+    container_name: jobmanager
+    restart: "no"
+    command: jobmanager
+    ports: ["8081:8081"]          # interface web do Flink
+    environment:
+      FLINK_PROPERTIES: &flink-props |
+        jobmanager.rpc.address: jobmanager
+        jobmanager.memory.process.size: 1024m
+        taskmanager.memory.process.size: 1536m
+        taskmanager.numberOfTaskSlots: 4
+        parallelism.default: 1
+        execution.checkpointing.dir: file:///opt/flink/dados/checkpoints
+        execution.checkpointing.savepoint-dir: file:///opt/flink/dados/savepoints
+        execution.checkpointing.num-retained: 3
+        web.cancel.enable: true
+        table.local-time-zone: UTC
+    volumes:
+      - flink-dados:/opt/flink/dados
+
+  taskmanager:
+    profiles: [flink]
+    build:
+      context: .
+      dockerfile: flink/Dockerfile
+    image: streaming-flink:2.2
+    container_name: taskmanager
+    restart: "no"
+    depends_on: [jobmanager]
+    command: taskmanager
+    environment:
+      FLINK_PROPERTIES: *flink-props
+    volumes:
+      - flink-dados:/opt/flink/dados
+
 volumes:
+  flink-dados:
   spark-dados:
   pg-dados:
   grafana-dados:

@@ -12,7 +12,7 @@ ADMIN_USER="${ADMIN_USER:-aluno}"
 DISK_GB="${DISK_GB:-32}"
 AUTO_SHUTDOWN_UTC="${AUTO_SHUTDOWN_UTC:-0300}"   # 03:00 UTC = 00:00 em Brasília
 NSG="${VM}NSG"
-PORTAS="8888 8080 3000 4040-4045"        # Jupyter, Kafka UI, Grafana, Spark UI
+PORTAS="8888 8080 3000 4040-4045 8081"   # Jupyter, Kafka UI, Grafana, Spark UI, Flink UI
 
 # Executa um comando dentro da VM sem SSH (usa o agente da própria Azure).
 na_vm() {

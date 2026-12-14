@@ -45,6 +45,19 @@ bash infra/vm.sh "cd /opt/streaming/ambiente && docker compose up -d"
 ### O kernel do notebook morreu (memória)
 Feche notebooks que não está usando (Running → Shut Down). Cada sessão Spark reserva ~1,5 GB.
 
+### `flink.sh instalar` falha com "no such service: jobmanager"
+O material da VM não foi atualizado, normalmente porque você salvou notebooks com saídas e o `git pull` recusou.
+Rode `bash infra/atualizar_material.sh --sobrescrever` (os notebooks da VM voltam à versão do repositório; baixe
+antes os que quiser guardar) e depois `bash infra/flink.sh instalar` de novo.
+
+### O Flink não abre na porta 8081
+- `bash infra/flink.sh status`: o JobManager e o TaskManager estão `Up`? Se não, `bash infra/flink.sh ligar`.
+- VM criada antes da Aula 5: a porta só é liberada pelo `bash infra/flink.sh instalar`.
+
+### O TaskManager do Flink reinicia sozinho / o kernel do Spark morre
+Spark e Flink juntos não cabem nos 8 GB da VM. Feche os notebooks do Spark antes de ligar o Flink e
+desligue o Flink (`bash infra/flink.sh desligar`) antes de voltar ao Spark.
+
 ### Quero começar do zero
 ```bash
 bash infra/destruir.sh

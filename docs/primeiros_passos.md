@@ -61,6 +61,7 @@ bash infra/status.sh       # repita até aparecer "AMBIENTE PRONTO"
 | Kafka UI | `http://IP_DA_VM:8080` | `aluno` / token |
 | Grafana | `http://IP_DA_VM:3000` | `admin` / token |
 | Spark UI | `http://IP_DA_VM:4040` | (abre quando um notebook Spark estiver rodando) |
+| Flink | `http://IP_DA_VM:8081` | (a partir da Aula 5, depois de `bash infra/flink.sh ligar`) |
 
 ## Rotina de toda aula
 
@@ -83,6 +84,7 @@ A VM também se desliga sozinha todo dia à meia-noite (horário de Brasília), 
 | `bash infra/mostrar_acesso.sh` | esqueci o token / os endereços |
 | `bash infra/vm.sh "docker stop kafka2"` | roda um comando dentro da VM (usado no Lab 4 da Aula 3) |
 | `git pull && bash infra/atualizar_material.sh` | baixa o material novo do professor para a VM (seus notebooks não são sobrescritos) |
+| `bash infra/flink.sh instalar` / `ligar` / `desligar` | Flink (Aulas 5 e 6): instala uma vez, liga no começo da aula, desliga no fim |
 | `bash infra/destruir.sh` | **fim da disciplina**: apaga tudo e encerra os custos |
 
 Problemas? Veja `docs/solucao_de_problemas.md`.

@@ -3,7 +3,7 @@
 **Pré-requisito:** o ambiente das aulas anteriores ligado, com o Flink instalado e ligado. No Cloud Shell:
 
 ```bash
-cd ~/pafcd-streaming-praticas && git pull
+cd ~/streaming && git pull
 bash infra/flink.sh instalar   # só na primeira vez: abre a porta 8081 e monta as imagens (~5 min)
 bash infra/flink.sh ligar      # sobe o JobManager e o TaskManager
 ```

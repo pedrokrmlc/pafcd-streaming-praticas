@@ -8,6 +8,7 @@ Material das aulas práticas da disciplina. Cada aluno sobe **a própria VM** na
                                           ├─ kafka1 · kafka2 · kafka3   (Kafka 4.0, KRaft)
                                           ├─ kafka-ui        :8080
                                           ├─ jupyter + spark :8888 / :4040
+                                          ├─ flink (Aula 5+) :8081  (liga com infra/flink.sh)
                                           ├─ postgres
                                           └─ grafana         :3000
  Azure Cloud Shell ── scripts infra/*.sh (criar, ligar, desligar, comandos na VM sem SSH)
@@ -22,6 +23,8 @@ Material das aulas práticas da disciplina. Cada aluno sobe **a própria VM** na
 | `notebooks/comum/` | configuração compartilhada e **gerador de eventos** da loja fictícia |
 | `notebooks/aula3_kafka/` | Aula 3: roteiro + 4 labs |
 | `notebooks/aula4_spark/` | Aula 4 (Spark Structured Streaming): roteiro + 4 labs |
+| `notebooks/aula5_flink/` | Aula 5 (Flink SQL): roteiro + 4 labs |
+| `notebooks/aula6_laboratorio_final/` | Laboratório final: preço dinâmico de um app de transporte em BH, com mapa no Grafana |
 | `docs/` | passo a passo do aluno, custos, solução de problemas |
 | `gabaritos/` | respostas dos exercícios, **só para o professor** |
 

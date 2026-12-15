@@ -27,6 +27,36 @@ KAFKA_BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP", "localhost:9092")
 SIMBOLO = {"INSERT": "+I", "UPDATE_BEFORE": "-U", "UPDATE_AFTER": "+U", "DELETE": "-D"}
 
 
+def _garantir_openlineage(versao: str = "1.32.0") -> None:
+    """O conector JDBC 4.x do Flink precisa das bibliotecas do OpenLineage ao montar o job.
+    Imagens montadas antes de 15/12/2026 não as têm: aqui elas são baixadas para ~/.flink_jars
+    e entram no classpath do PyFlink pela variável HADOOP_CLASSPATH, que o PyFlink lê ao
+    iniciar. Só tem efeito se rodar antes da primeira sessão (FlinkSQL) do kernel."""
+    try:
+        import glob
+        import pyflink
+        lib = os.path.join(os.path.dirname(pyflink.__file__), "lib")
+        if glob.glob(os.path.join(lib, "openlineage-java-*.jar")):
+            return  # a imagem já tem
+        destino = os.path.expanduser("~/.flink_jars")
+        os.makedirs(destino, exist_ok=True)
+        jars = []
+        for artefato in ("openlineage-java", "openlineage-sql-java"):
+            nome = f"{artefato}-{versao}.jar"
+            caminho = os.path.join(destino, nome)
+            if not os.path.exists(caminho):
+                urllib.request.urlretrieve(
+                    f"https://repo1.maven.org/maven2/io/openlineage/{artefato}/{versao}/{nome}", caminho)
+            jars.append(caminho)
+        atual = os.environ.get("HADOOP_CLASSPATH", "")
+        os.environ["HADOOP_CLASSPATH"] = os.pathsep.join([*jars, atual] if atual else jars)
+    except Exception as e:  # sem isso só o conector JDBC falha; o resto do Flink funciona
+        print(f"aviso: não consegui preparar o OpenLineage para o conector JDBC ({e})")
+
+
+_garantir_openlineage()
+
+
 # ---------------------------------------------------------------------------------
 # REST do JobManager (listar, cancelar, savepoint)
 # ---------------------------------------------------------------------------------

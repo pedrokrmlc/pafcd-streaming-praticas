@@ -2,7 +2,7 @@
   "uid": "lab-final-preco-dinamico",
   "title": "Laboratório final · Preço dinâmico em BH",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "10s",
   "time": {
     "from": "now-30m",
@@ -16,7 +16,7 @@
     {
       "id": 1,
       "type": "geomap",
-      "title": "Preço dinâmico por zona (quadrados: cor = multiplicador, tamanho = demanda; pontos: motoristas)",
+      "title": "Preço dinâmico por zona com pedidos (quadrados: cor = multiplicador, tamanho = demanda; pontos: motoristas)",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "pg-streaming"
@@ -37,7 +37,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT zona, lat, lon, demanda, oferta, multiplicador,\n       CASE WHEN multiplicador > 1 THEN to_char(multiplicador, 'FM0.0') || 'x' ELSE '' END AS rotulo,\n       janela_inicio AS janela_utc\nFROM preco_dinamico\nWHERE janela_inicio > (now() AT TIME ZONE 'UTC') - interval '3 minutes'"
+          "rawSql": "SELECT zona, lat, lon, demanda, oferta, multiplicador,\n       CASE WHEN multiplicador > 1 THEN to_char(multiplicador, 'FM0.0') || 'x' ELSE '' END AS rotulo,\n       janela_inicio AS janela_utc\nFROM preco_dinamico\nWHERE janela_inicio > (now() AT TIME ZONE 'UTC') - interval '3 minutes'\n  AND demanda > 0"
         },
         {
           "refId": "B",
@@ -96,7 +96,7 @@
           "id": "coords",
           "lat": -19.91,
           "lon": -43.965,
-          "zoom": 11.3,
+          "zoom": 12,
           "allLayers": true
         },
         "controls": {
@@ -105,8 +105,8 @@
           "showAttribution": true
         },
         "basemap": {
-          "type": "default",
-          "name": "Mapa base",
+          "type": "osm-standard",
+          "name": "OpenStreetMap",
           "config": {}
         },
         "layers": [

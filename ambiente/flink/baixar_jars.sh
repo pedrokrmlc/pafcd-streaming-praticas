@@ -26,3 +26,7 @@ baixar org/apache/flink/flink-sql-connector-kafka/5.0.0-2.2/flink-sql-connector-
 baixar org/apache/flink/flink-connector-jdbc-core/4.1.0-2.2/flink-connector-jdbc-core-4.1.0-2.2.jar
 baixar org/apache/flink/flink-connector-jdbc-postgres/4.1.0-2.2/flink-connector-jdbc-postgres-4.1.0-2.2.jar
 baixar org/postgresql/postgresql/42.7.4/postgresql-42.7.4.jar
+# O conector JDBC 4.x registra a "linhagem" dos dados (OpenLineage) ao montar o job e
+# precisa destas duas bibliotecas (versão definida no pom do conector)
+baixar io/openlineage/openlineage-java/1.32.0/openlineage-java-1.32.0.jar
+baixar io/openlineage/openlineage-sql-java/1.32.0/openlineage-sql-java-1.32.0.jar
